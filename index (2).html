@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planner</title>
+
+<script>
+/* ============================================================
+   PASTE YOUR WEB APP URL BETWEEN THE QUOTES BELOW.
+   It looks like https://script.google.com/macros/s/.../exec
+   ============================================================ */
+var PLANNER_URL = "PASTE_YOUR_URL_HERE";
+/* ============ Nothing below here needs changing. ============ */
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root { color-scheme: light dark; --bg: #fff; --text: #191919; --line: #dededc; --accent: #1b64be; --on: #fff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #191919; --text: #efefef; --line: #3a3a3a; --accent: #84b9f3; --on: #10243c; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, Roboto, sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--bg); }
+#help { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 14px; }
+#help span { flex: 1 1 120px; }
+a, button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+a { background: var(--accent); border-color: var(--accent); color: var(--on); font-weight: 600; }
+#setup { margin: auto; padding: 24px; max-width: 40ch; }
+#setup h1 { font-size: 20px; margin: 0 0 8px; }
+#setup p { margin: 0 0 8px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div id="setup" hidden>
+  <h1>Almost there</h1>
+  <p id="why"></p>
+  <p>Edit <b>index.html</b> in your GitHub repo and paste the URL between the quotes near the top. It must look like this:</p>
+  <p><code>https://script.google.com/macros/s/…/exec</code></p>
+</div>
+<!-- Its own strip under the planner, so it never covers anything. Shown only while the planner has not loaded. -->
+<div id="help" hidden>
+  <span>Not loading? Open it in Chrome once to sign in, then come back.</span>
+  <a id="direct" target="_blank" rel="noopener">Open in Chrome</a>
+  <button id="close" type="button">Hide</button>
+</div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var url = String(PLANNER_URL).trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
+    $('why').textContent = url === 'PASTE_YOUR_URL_HERE' || !url
+      ? 'The planner’s web app URL has not been added yet.'
+      : 'The web app URL in index.html does not look right.';
+    $('setup').hidden = false;
+    return;
+  }
+
+  var ready = false, wentToSignIn = false, timer;
+  var frame = document.createElement('iframe');
+  frame.title = 'Planner';
+  function start() {
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!ready) $('help').hidden = false; }, 8000);
+    frame.src = url;
+  }
+  // The planner page says hello once it is running. Google's sign-in and error pages do not.
+  // This message only hides the help strip, so it does not matter who sends it.
+  addEventListener('message', function (e) {
+    if (e.data === 'planner-ready') { ready = true; $('help').hidden = true; }
+  });
+  $('direct').href = url;
+  $('direct').onclick = function () { wentToSignIn = true; };
+  $('close').onclick = function () { $('help').hidden = true; };
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && wentToSignIn && !ready) { wentToSignIn = false; $('help').hidden = true; start(); }
+  });
+  start();
+  document.body.insertBefore(frame, $('help'));
+})();
+</script>
+</body>
+</html>
